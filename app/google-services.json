@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "719159272287",
+    "project_id": "studio-ai-8987b",
+    "storage_bucket": "studio-ai-8987b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:719159272287:android:f1d3292b25e67533a48cea",
+        "android_client_info": {
+          "package_name": "com.aistudio.appfoundry.vxkpqm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCn2cUFocMZIwF4FRffCnUajRBC6oGOA5k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
