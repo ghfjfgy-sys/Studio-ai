@@ -7,18 +7,26 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:131390391808:android:76f8880b5fd1714e32bae5",
+        "mobilesdk_app_id": "1:131390391808:android:5a503290b908010b32bae5",
         "android_client_info": {
-          "package_name": "com.aistudio.appfoundry.vxkpqm"
+          "package_name": "com.aistudio.mimicspace.kvnqzx"
         }
       },
       "oauth_client": [
         {
-          "client_id": "131390391808-m2atr5uci5v25e14pvk8qjqumtq1mlem.apps.googleusercontent.com",
+          "client_id": "131390391808-8c2bds0rp0po4b6b0v461e8v1qaa35m6.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.aistudio.appfoundry.vxkpqm",
-            "certificate_hash": "f890aa72d745ed3ac621c543d4acced4fac0705d"
+            "package_name": "com.aistudio.mimicspace.kvnqzx",
+            "certificate_hash": "61401ba806a83e3a6e625d4e15ee16a924f011f2"
+          }
+        },
+        {
+          "client_id": "131390391808-oj6vb6t4o0hdr51qn9m0culgr7epvrkv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.mimicspace.kvnqzx",
+            "certificate_hash": "2dd0534dbb0de80333456d7947db7116721c4be0"
           }
         },
         {
