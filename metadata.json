@@ -1,0 +1,6 @@
+{
+  "name": "App Studio",
+  "description": "Native Android app builder and interactive AI app gallery powered by Gemini intelligence and cloud project sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

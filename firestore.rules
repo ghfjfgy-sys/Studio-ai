@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTemplateType(t) {
+      return t in ['assistant', 'analyzer', 'planner', 'tracker', 'quiz', 'generator'];
+    }
+
+    function isValidStudioApp(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.tagline is string && data.tagline.size() <= 160 &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.accentColorHex is string && data.accentColorHex.size() >= 4 && data.accentColorHex.size() <= 9 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             data.templateType is string && isValidTemplateType(data.templateType) &&
+             data.systemPrompt is string && data.systemPrompt.size() >= 1 && data.systemPrompt.size() <= 3000 &&
+             data.sampleInputs is list && data.sampleInputs.size() <= 6 &&
+             (data.sampleInputs.size() == 0 || data.sampleInputs[0] is string) &&
+             data.features is list && data.features.size() <= 10 &&
+             (data.features.size() == 0 || data.features[0] is string) &&
+             data.architectureNotes is string && data.architectureNotes.size() <= 4000 &&
+             data.sampleCodeSnippet is string && data.sampleCodeSnippet.size() <= 8000 &&
+             data.pinned is bool;
+    }
+
+    function isValidAppRevision(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.instruction is string && data.instruction.size() >= 1 && data.instruction.size() <= 1000 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1000;
+    }
+
+    match /users/{userId}/apps/{appId} {
+      allow get: if isOwner(userId) && isValidId(appId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(appId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'tagline', 'prompt', 'category',
+                         'accentColorHex', 'iconKey', 'templateType', 'systemPrompt',
+                         'sampleInputs', 'features', 'architectureNotes',
+                         'sampleCodeSnippet', 'pinned', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'tagline', 'prompt', 'category',
+                         'accentColorHex', 'iconKey', 'templateType', 'systemPrompt',
+                         'sampleInputs', 'features', 'architectureNotes',
+                         'sampleCodeSnippet', 'pinned', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidStudioApp(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(appId) &&
+                       isValidStudioApp(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'tagline', 'prompt', 'category',
+                           'accentColorHex', 'iconKey', 'templateType', 'systemPrompt',
+                           'sampleInputs', 'features', 'architectureNotes',
+                           'sampleCodeSnippet', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(appId);
+
+      match /revisions/{revisionId} {
+        allow get: if isOwner(userId) && isValidId(appId) && isValidId(revisionId);
+        allow list: if isOwner(userId) && isValidId(appId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(appId) &&
+                         isValidId(revisionId) &&
+                         incoming().keys().hasAll(['userId', 'instruction', 'summary', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'instruction', 'summary', 'createdAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidAppRevision(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/apps/$(appId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(appId) && isValidId(revisionId);
+      }
+    }
+  }
+}

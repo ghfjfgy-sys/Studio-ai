@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">App Studio</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_build">Build</string>
+    <string name="nav_my_apps">My Apps</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_headline">Build Native AI Apps</string>
+    <string name="auth_subheadline">Turn any idea into an interactive Android app powered by Gemini intelligence — smooth, native, and synced to your workspace.</string>
+    <string name="enhance_prompt">Enhance</string>
+    <string name="generate_app">Build App</string>
+    <string name="run_live_tab">Run Live</string>
+    <string name="edit_remix_tab">Edit &amp; Remix</string>
+    <string name="blueprint_tab">Blueprint</string>
+    <string name="save_to_my_apps">Save to My Apps</string>
+    <string name="saved_badge">Saved</string>
+</resources>

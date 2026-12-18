@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "StudioApp": {
+      "title": "StudioApp",
+      "description": "A user-created or remixed AI-powered app blueprint and interactive simulator configuration stored in App Studio.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the app owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the app (1-80 chars)."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short summary of what the app does (0-160 chars)."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Natural-language prompt used to generate or customize the app (1-2000 chars)."
+        },
+        "category": {
+          "type": "string",
+          "description": "App category label (1-40 chars)."
+        },
+        "accentColorHex": {
+          "type": "string",
+          "description": "Hex color code used for the app preview card theme (e.g. #1A73E8)."
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier mapped to a native Material icon."
+        },
+        "templateType": {
+          "type": "string",
+          "description": "Interactive simulator archetype.",
+          "enum": ["assistant", "analyzer", "planner", "tracker", "quiz", "generator"]
+        },
+        "systemPrompt": {
+          "type": "string",
+          "description": "System instruction passed to Gemini when running this app in the native simulator."
+        },
+        "sampleInputs": {
+          "type": "array",
+          "description": "Up to 6 quick starter prompts displayed in the interactive simulator."
+        },
+        "features": {
+          "type": "array",
+          "description": "Up to 10 key capabilities of the app."
+        },
+        "architectureNotes": {
+          "type": "string",
+          "description": "AI-generated native Android architecture and component summary."
+        },
+        "sampleCodeSnippet": {
+          "type": "string",
+          "description": "Generated Jetpack Compose screen code preview."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the app is pinned to the top of My Apps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (clients must write FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (clients must write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "tagline",
+        "prompt",
+        "category",
+        "accentColorHex",
+        "iconKey",
+        "templateType",
+        "systemPrompt",
+        "sampleInputs",
+        "features",
+        "architectureNotes",
+        "sampleCodeSnippet",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppRevision": {
+      "title": "AppRevision",
+      "description": "An immutable prompt edit iteration recorded for a StudioApp.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "instruction": {
+          "type": "string",
+          "description": "User edit instruction applied to the app."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short AI summary of what changed in this revision."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the revision was created."
+        }
+      },
+      "required": ["userId", "instruction", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/apps/{appId}": {
+      "schema": { "$ref": "#/entities/StudioApp" },
+      "description": "User-scoped collection of saved and remixed StudioApp blueprints."
+    },
+    "/users/{userId}/apps/{appId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/AppRevision" },
+      "description": "Prompt iteration history for a specific StudioApp."
+    }
+  }
+}
