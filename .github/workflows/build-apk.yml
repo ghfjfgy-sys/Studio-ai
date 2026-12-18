@@ -26,23 +26,23 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Generate temporary release keystore
+      - name: Restore permanent release keystore
         shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          WORDS=(amber cedar orbit maple river silver planet velvet)
-          PASS=""
-          for i in {1..6}; do
-            WORD="${WORDS[$((RANDOM % ${#WORDS[@]}))]}"
-            PASS="${PASS}${WORD}"
-          done
-          echo "STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
-          echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
-          echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
-          keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" -storepass "$PASS" -alias upload -keypass "$PASS" -keyalg RSA -keysize 2048 -validity 365 -dname "CN=AppStudio Release,O=AppStudio,C=US"
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/studio-ai-release.jks"
+          echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/studio-ai-release.jks" >> "$GITHUB_ENV"
 
-      - name: Print release certificate SHA-1
+      - name: Print permanent release certificate SHA-1
         shell: bash
-        run: keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias upload | grep -E 'SHA1:|SHA-1:'
+        run: keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias studioaiupload | grep -E 'SHA1:|SHA-1:'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
