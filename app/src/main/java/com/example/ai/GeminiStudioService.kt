@@ -7,6 +7,7 @@ import com.example.model.TemplateArchetype
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
@@ -47,6 +48,15 @@ data class RefinedAppResult(
 )
 
 class GeminiStudioService {
+
+    // Use fresh limited-use App Check tokens for Firebase AI Logic requests.
+    // This supports Firebase AI Logic replay protection when it is enabled.
+    private val ai by lazy {
+        Firebase.ai(
+            backend = GenerativeBackend.googleAI(),
+            useLimitedUseAppCheckTokens = true
+        )
+    }
 
     private val appBlueprintSchema = Schema.obj(
         properties = mapOf(
@@ -91,7 +101,7 @@ class GeminiStudioService {
     }
 
     private val primaryBlueprintModel by lazy {
-        Firebase.ai.generativeModel(
+        ai.generativeModel(
             modelName = "gemini-4-hydrogen",
             generationConfig = blueprintConfig(ThinkingLevel.LOW),
             systemInstruction = content {
@@ -105,7 +115,7 @@ class GeminiStudioService {
     }
 
     private val fallbackBlueprintModel by lazy {
-        Firebase.ai.generativeModel(
+        ai.generativeModel(
             modelName = "gemini-3.5-flash-lite",
             generationConfig = blueprintConfig(ThinkingLevel.MINIMAL),
             systemInstruction = content {
@@ -119,7 +129,7 @@ class GeminiStudioService {
     }
 
     private val fastHelperModel by lazy {
-        Firebase.ai.generativeModel(
+        ai.generativeModel(
             modelName = "gemini-3.5-flash-lite",
             generationConfig = generationConfig {
                 maxOutputTokens = 512
@@ -134,7 +144,7 @@ class GeminiStudioService {
         modelName: String,
         level: ThinkingLevel,
         appSystemPrompt: String
-    ): GenerativeModel = Firebase.ai.generativeModel(
+    ): GenerativeModel = ai.generativeModel(
         modelName = modelName,
         generationConfig = generationConfig {
             maxOutputTokens = 2048
