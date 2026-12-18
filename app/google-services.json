@@ -12,7 +12,12 @@
           "package_name": "com.aistudio.appfoundry.vxkpqm"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "936640257731-fhvqc30khjmt22hvpqoen5g90cjv19sm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCn2cUFocMZIwF4FRffCnUajRBC6oGOA5k"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "936640257731-fhvqc30khjmt22hvpqoen5g90cjv19sm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
