@@ -22,18 +22,20 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Generate temporary release keystore
         run: |
-          keytool -genkeypair -v \
-            -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" \
-            -storepass tempReleasePass123 \
-            -alias upload \
-            -keypass tempReleasePass123 \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 365 \
+          keytool -genkeypair -v \\
+            -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" \\
+            -storepass tempReleasePass123 \\
+            -alias upload \\
+            -keypass tempReleasePass123 \\
+            -keyalg RSA \\
+            -keysize 2048 \\
+            -validity 365 \\
             -dname "CN=AppStudio Release,O=AppStudio,C=US"
 
       - name: Validate Gradle wrapper
