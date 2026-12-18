@@ -40,6 +40,10 @@ jobs:
           echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
           keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" -storepass "$PASS" -alias upload -keypass "$PASS" -keyalg RSA -keysize 2048 -validity 365 -dname "CN=AppStudio Release,O=AppStudio,C=US"
 
+      - name: Print release certificate SHA-1
+        shell: bash
+        run: keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias upload | grep -E 'SHA1:|SHA-1:'
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
